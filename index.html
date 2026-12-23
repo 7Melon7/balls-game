@@ -6,14 +6,14 @@
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
-  <meta name="theme-color" content="#070a11" />
+  <meta name="theme-color" content="#05080f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta
     name="description"
-    content="BALLS? — Fast-paced mobile-first neon arcade slingshot physics game with bullet-time aiming, combos, and geometric targets."
+    content="BALLS? — Open-world mobile-first neon space slingshot game with bullet-time aiming, safe hubs, portals, tiered enemies, two bosses, upgrades, and shapes."
   />
-  <title>BALLS? — Arcade Slingshot</title>
+  <title>BALLS? — Open-World Space Slingshot</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -27,23 +27,41 @@
       <!-- Top HUD floating inside safe area -->
       <header id="hud" aria-label="Game HUD">
         <div class="hud-top-row">
-          <div class="hud-stat hud-score-group">
-            <span class="hud-label">SCORE</span>
-            <span id="scoreValue" class="hud-value">0</span>
+          <div class="hud-left-group">
+            <div class="hud-score-wrap">
+              <span class="hud-label">SCORE</span>
+              <span id="scoreValue" class="hud-value">0</span>
+            </div>
+            <div id="comboBadge" class="combo-badge hidden" aria-live="polite">
+              <span id="comboValue">x1</span>
+            </div>
           </div>
 
-          <div id="comboBadge" class="combo-badge hidden" aria-live="polite">
-            <span id="comboValue">x1</span>
+          <div class="hud-boss-trophies" aria-label="Boss trophies">
+            <span id="trophyLeft" class="trophy-slot" title="Blocky (Left Boss)">
+              <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+                <rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </span>
+            <span id="trophyRight" class="trophy-slot" title="Orbis (Right Boss)">
+              <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </span>
           </div>
 
           <div class="hud-right-group">
-            <div class="hud-stat hud-coins-group" aria-label="Coins">
-              <svg class="coin-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                <circle cx="10" cy="10" r="8" fill="#ffcb2b" fill-opacity="0.2" stroke="#ffcb2b" stroke-width="2" />
+            <div class="hud-coins-group" aria-label="Coins">
+              <svg class="coin-icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" fill="#ffcb2b" fill-opacity="0.22" stroke="#ffcb2b" stroke-width="2" />
                 <polygon points="10,5 13,10 10,15 7,10" fill="#ffda66" />
               </svg>
-              <span id="coinsValue" class="hud-value hud-coins">0</span>
+              <span id="coinsValue" class="hud-coins">0</span>
             </div>
+
+            <button id="hudShopBtn" class="hud-chip-btn" type="button" aria-label="Open shop">
+              SHOP
+            </button>
 
             <button
               id="muteBtn"
@@ -52,35 +70,78 @@
               aria-label="Toggle sound"
               aria-pressed="false"
             >
-              <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <svg id="iconSoundOn" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
                 <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                 <path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
                 <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               </svg>
-              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
                 <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                 <path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+
+            <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause menu">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
               </svg>
             </button>
           </div>
         </div>
 
-        <div class="juice-row" aria-label="Juice meter">
-          <span class="juice-label">JUICE</span>
-          <div id="juiceTrack" class="juice-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
-            <div id="juiceFill" class="juice-fill"></div>
-            <div class="juice-ticks" aria-hidden="true"></div>
+        <!-- HP + Juice bars row -->
+        <div class="meters-row">
+          <div class="meter-group" aria-label="Health meter">
+            <span class="meter-label hp-label">HP</span>
+            <div id="hpTrack" class="meter-track hp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="hpFill" class="meter-fill hp-fill"></div>
+            </div>
+            <span id="hpNum" class="meter-num">100</span>
+          </div>
+
+          <div class="meter-group" aria-label="Juice meter">
+            <span class="meter-label juice-label">JUICE</span>
+            <div id="juiceTrack" class="meter-track juice-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="juiceFill" class="meter-fill juice-fill"></div>
+              <div class="meter-ticks" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact minimap & active boss bar -->
+        <div class="sub-hud-row">
+          <div id="minimapWrap" class="minimap-wrap" aria-label="World minimap">
+            <canvas id="minimapCanvas" width="220" height="44"></canvas>
+            <span id="zoneTag" class="zone-tag">HUB</span>
+          </div>
+
+          <button id="rematchBtn" class="rematch-btn hidden" type="button">
+            REMATCH
+          </button>
+        </div>
+
+        <!-- Boss HP Bar (visible when inside an active boss zone) -->
+        <div id="bossHud" class="boss-hud hidden" aria-live="polite">
+          <div class="boss-hud-header">
+            <span id="bossNameLabel" class="boss-name">BLOCKY</span>
+            <span id="bossHpText" class="boss-hp-text">520 / 520</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="bossBarFill" class="boss-bar-fill"></div>
           </div>
         </div>
       </header>
 
-      <!-- Full-bleed DPR-scaled game canvas container -->
+      <!-- Full-bleed DPR-scaled open-world game canvas -->
       <main id="canvasWrap">
         <canvas id="gameCanvas"></canvas>
         <div id="slowMoVignette" class="slow-mo-vignette" aria-hidden="true"></div>
+        <div id="damageVignette" class="damage-vignette" aria-hidden="true"></div>
+        <div id="safeIndicator" class="safe-indicator hidden" aria-hidden="true">SAFE ZONE · RECHARGING</div>
         <div id="aimHint" class="aim-hint hidden" aria-hidden="true">
           <span class="aim-hint-ring"></span>
-          <span class="aim-hint-text">DRAG ANYWHERE &amp; RELEASE</span>
+          <span id="aimHintText" class="aim-hint-text">PULL ANYWHERE &amp; RELEASE</span>
         </div>
       </main>
 
@@ -88,20 +149,27 @@
       <section id="startOverlay" class="overlay" aria-label="Start screen">
         <div class="overlay-card">
           <h1 class="game-title">BALLS<span class="title-mark">?</span></h1>
-          <p class="game-subtitle">Pull anywhere to slow time &amp; launch.<br />Chain hits in mid-air. Dodge red.</p>
+          <p class="game-subtitle">
+            Explore deep space, smash polygons, jump portals, and hunt both bosses.<br />
+            Rest on green islands to refill Juice &amp; HP.
+          </p>
 
-          <div class="legend-row" aria-label="Target guide">
+          <div class="legend-grid" aria-label="World guide">
             <div class="legend-item">
               <span class="legend-shape legend-std"></span>
-              <span>Target</span>
+              <span>1-Hit</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-shape legend-med"></span>
+              <span>Tough</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-shape legend-shooter"></span>
+              <span>Shooter</span>
             </div>
             <div class="legend-item">
               <span class="legend-shape legend-gold"></span>
-              <span>Gold +5</span>
-            </div>
-            <div class="legend-item">
-              <span class="legend-shape legend-hazard"></span>
-              <span>Hazard</span>
+              <span>Gold</span>
             </div>
           </div>
 
@@ -114,9 +182,83 @@
               <span class="stat-pill-label">COINS</span>
               <span id="startCoinsValue" class="stat-pill-val gold-text">0</span>
             </div>
+            <div class="stat-pill">
+              <span class="stat-pill-label">BOSSES</span>
+              <span id="startBossesValue" class="stat-pill-val cyan-text">0/2</span>
+            </div>
           </div>
 
-          <button id="playBtn" class="primary-btn" type="button">PLAY</button>
+          <div class="btn-row">
+            <button id="playBtn" class="primary-btn" type="button">PLAY</button>
+            <button id="startShopBtn" class="secondary-btn" type="button">SHOP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay hidden" aria-label="Pause menu">
+        <div class="overlay-card">
+          <h2 class="modal-title">PAUSED</h2>
+
+          <div class="setting-row">
+            <span class="setting-label">Aim Style</span>
+            <div class="segmented" role="group" aria-label="Aim style toggle">
+              <button id="aimPullBtn" class="seg-btn active" type="button">PULL</button>
+              <button id="aimPushBtn" class="seg-btn" type="button">PUSH</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Sound FX</span>
+            <button id="pauseMuteBtn" class="seg-btn single-toggle" type="button">ON</button>
+          </div>
+
+          <div class="btn-stack">
+            <button id="resumeBtn" class="primary-btn" type="button">RESUME</button>
+            <button id="pauseShopBtn" class="secondary-btn" type="button">SHOP &amp; SHAPES</button>
+            <div class="btn-row">
+              <button id="hubBtn" class="ghost-btn" type="button">TO HUB</button>
+              <button id="restartRunBtn" class="ghost-btn" type="button">NEW RUN</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shop & Shapes Overlay -->
+      <section id="shopOverlay" class="overlay hidden" aria-label="Upgrades and shapes shop">
+        <div class="overlay-card shop-card">
+          <div class="shop-header">
+            <h2 class="modal-title">SHOP</h2>
+            <div class="hud-coins-group shop-coins-pill">
+              <svg class="coin-icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" fill="#ffcb2b" fill-opacity="0.22" stroke="#ffcb2b" stroke-width="2" />
+                <polygon points="10,5 13,10 10,15 7,10" fill="#ffda66" />
+              </svg>
+              <span id="shopCoinsValue" class="hud-coins">0</span>
+            </div>
+            <button id="closeShopBtn" class="icon-btn" type="button" aria-label="Close shop">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="shop-tabs" role="tablist">
+            <button id="tabUpgrades" class="tab-btn active" type="button" role="tab" aria-selected="true">UPGRADES</button>
+            <button id="tabShapes" class="tab-btn" type="button" role="tab" aria-selected="false">SHAPES</button>
+          </div>
+
+          <div id="upgradesPanel" class="shop-list" role="tabpanel"></div>
+
+          <div id="shapesPanel" class="shapes-grid hidden" role="tabpanel"></div>
+
+          <div class="shop-control-strip">
+            <span class="setting-label">Aim Style</span>
+            <div class="segmented" role="group" aria-label="Aim style toggle in shop">
+              <button id="shopAimPullBtn" class="seg-btn active" type="button">PULL</button>
+              <button id="shopAimPushBtn" class="seg-btn" type="button">PUSH</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -150,7 +292,10 @@
             </div>
           </div>
 
-          <button id="retryBtn" class="primary-btn" type="button">PLAY AGAIN</button>
+          <div class="btn-row">
+            <button id="retryBtn" class="primary-btn" type="button">PLAY AGAIN</button>
+            <button id="goShopBtn" class="secondary-btn" type="button">SHOP</button>
+          </div>
         </div>
       </section>
     </div>
