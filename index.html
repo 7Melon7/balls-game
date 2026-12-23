@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#070a11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta
+    name="description"
+    content="BALLS? — Fast-paced mobile-first neon arcade slingshot physics game with bullet-time aiming, combos, and geometric targets."
+  />
+  <title>BALLS? — Arcade Slingshot</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080c15'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%232de8ff'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ffffff'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <!-- Top HUD floating inside safe area -->
+      <header id="hud" aria-label="Game HUD">
+        <div class="hud-top-row">
+          <div class="hud-stat hud-score-group">
+            <span class="hud-label">SCORE</span>
+            <span id="scoreValue" class="hud-value">0</span>
+          </div>
+
+          <div id="comboBadge" class="combo-badge hidden" aria-live="polite">
+            <span id="comboValue">x1</span>
+          </div>
+
+          <div class="hud-right-group">
+            <div class="hud-stat hud-coins-group" aria-label="Coins">
+              <svg class="coin-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" fill="#ffcb2b" fill-opacity="0.2" stroke="#ffcb2b" stroke-width="2" />
+                <polygon points="10,5 13,10 10,15 7,10" fill="#ffda66" />
+              </svg>
+              <span id="coinsValue" class="hud-value hud-coins">0</span>
+            </div>
+
+            <button
+              id="muteBtn"
+              class="icon-btn"
+              type="button"
+              aria-label="Toggle sound"
+              aria-pressed="false"
+            >
+              <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="juice-row" aria-label="Juice meter">
+          <span class="juice-label">JUICE</span>
+          <div id="juiceTrack" class="juice-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="juiceFill" class="juice-fill"></div>
+            <div class="juice-ticks" aria-hidden="true"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Full-bleed DPR-scaled game canvas container -->
+      <main id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+        <div id="slowMoVignette" class="slow-mo-vignette" aria-hidden="true"></div>
+        <div id="aimHint" class="aim-hint hidden" aria-hidden="true">
+          <span class="aim-hint-ring"></span>
+          <span class="aim-hint-text">DRAG ANYWHERE &amp; RELEASE</span>
+        </div>
+      </main>
+
+      <!-- Start Overlay -->
+      <section id="startOverlay" class="overlay" aria-label="Start screen">
+        <div class="overlay-card">
+          <h1 class="game-title">BALLS<span class="title-mark">?</span></h1>
+          <p class="game-subtitle">Pull anywhere to slow time &amp; launch.<br />Chain hits in mid-air. Dodge red.</p>
+
+          <div class="legend-row" aria-label="Target guide">
+            <div class="legend-item">
+              <span class="legend-shape legend-std"></span>
+              <span>Target</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-shape legend-gold"></span>
+              <span>Gold +5</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-shape legend-hazard"></span>
+              <span>Hazard</span>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <span class="stat-pill-label">BEST</span>
+              <span id="startBestValue" class="stat-pill-val">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-pill-label">COINS</span>
+              <span id="startCoinsValue" class="stat-pill-val gold-text">0</span>
+            </div>
+          </div>
+
+          <button id="playBtn" class="primary-btn" type="button">PLAY</button>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay hidden" aria-label="Game over screen">
+        <div class="overlay-card">
+          <div id="newBestBadge" class="new-best-badge hidden">NEW BEST</div>
+          <h2 class="gameover-title">SHATTERED</h2>
+
+          <div class="final-score-block">
+            <span class="final-score-label">SCORE</span>
+            <span id="finalScoreValue" class="final-score-val">0</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <span class="summary-label">BEST</span>
+              <span id="finalBestValue" class="summary-val">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">MAX COMBO</span>
+              <span id="finalComboValue" class="summary-val cyan-text">x1</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">RUN COINS</span>
+              <span id="finalRunCoinsValue" class="summary-val gold-text">+0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">TOTAL</span>
+              <span id="finalTotalCoinsValue" class="summary-val gold-text">0</span>
+            </div>
+          </div>
+
+          <button id="retryBtn" class="primary-btn" type="button">PLAY AGAIN</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
